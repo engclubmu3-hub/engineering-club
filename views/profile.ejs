@@ -1,0 +1,242 @@
+<%- include('partials/header', { isLoggedIn: isLoggedIn, isAdmin: isAdmin, currentPage: 'profile' }) %>
+
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 py-12 px-4">
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- رسالة الترحيب حسب الجنس -->
+        <div class="text-center mb-8">
+            <% 
+            const greeting = user.gender === 'female' ? 'أهلاً مهندسة' : 'أهلاً مهندس';
+            const majorNames = {
+                'civil': 'الهندسة المدنية',
+                'architecture': 'الهندسة المعمارية',
+                'electrical': 'الهندسة الكهربائية',
+                'mechanical': 'الهندسة الميكانيكية',
+                'preparatory': 'السنة التحضيرية',
+                'foundation': 'السنة الإعدادية'
+            };
+            const majorIcon = {
+                'civil': '🏗️',
+                'architecture': '🏛️',
+                'electrical': '⚡',
+                'mechanical': '⚙️',
+                'preparatory': '📚',
+                'foundation': '📖'
+            };
+            %>
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-2">
+                <%= greeting %> <%= user.name %>! 👋
+            </h1>
+            <p class="text-lg text-gray-600">
+                <%= majorIcon[user.major] || '🎓' %> <%= majorNames[user.major] || 'غير محدد' %>
+            </p>
+        </div>
+
+        <!-- بطاقة الملف الشخصي -->
+        <div class="bg-white rounded-xl shadow-2xl overflow-hidden">
+            
+            <!-- Header بالنقاط -->
+            <div class="bg-gradient-to-r from-blue-600 to-cyan-600 p-8 text-white text-center">
+                <div class="text-6xl font-bold mb-2"><%= user.points || 0 %></div>
+                <div class="text-xl">نقطة ⭐</div>
+            </div>
+
+            <!-- معلومات الملف الشخصي -->
+            <div class="p-8">
+                <div class="grid md:grid-cols-2 gap-6">
+                    
+                    <!-- الرقم الجامعي -->
+                    <div class="flex items-center space-x-4 space-x-reverse p-4 bg-gray-50 rounded-lg">
+                        <div class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-id-card text-blue-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">الرقم الجامعي</p>
+                            <p class="text-lg font-semibold text-gray-900"><%= user.student_id %></p>
+                        </div>
+                    </div>
+
+                    <!-- الاسم -->
+                    <div class="flex items-center space-x-4 space-x-reverse p-4 bg-gray-50 rounded-lg">
+                        <div class="flex-shrink-0 w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-green-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">الاسم الكامل</p>
+                            <p class="text-lg font-semibold text-gray-900"><%= user.name %></p>
+                        </div>
+                    </div>
+
+                    <!-- البريد الإلكتروني -->
+                    <div class="flex items-center space-x-4 space-x-reverse p-4 bg-gray-50 rounded-lg">
+                        <div class="flex-shrink-0 w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-envelope text-purple-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">البريد الإلكتروني</p>
+                            <p class="text-lg font-semibold text-gray-900"><%= user.email %></p>
+                        </div>
+                    </div>
+
+                    <!-- الجنس -->
+                    <div class="flex items-center space-x-4 space-x-reverse p-4 bg-gray-50 rounded-lg">
+                        <div class="flex-shrink-0 w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-venus-mars text-pink-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">الجنس</p>
+                            <p class="text-lg font-semibold text-gray-900">
+                                <%= user.gender === 'female' ? '👩 طالبة' : '👨 طالب' %>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- التخصص -->
+                    <div class="flex items-center space-x-4 space-x-reverse p-4 bg-gray-50 rounded-lg">
+                        <div class="flex-shrink-0 w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-yellow-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">التخصص</p>
+                            <p class="text-lg font-semibold text-gray-900">
+                                <%= majorIcon[user.major] %> <%= majorNames[user.major] %>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- الدور -->
+                    <div class="flex items-center space-x-4 space-x-reverse p-4 bg-gray-50 rounded-lg">
+                        <div class="flex-shrink-0 w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-shield-alt text-red-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">الدور</p>
+                            <p class="text-lg font-semibold text-gray-900">
+                                <% if (user.role === 'admin') { %>
+                                    🛡️ مسؤول
+                                <% } else { %>
+                                    👤 عضو
+                                <% } %>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- الأزرار -->
+                <div class="mt-8 flex gap-4">
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin/dashboard" 
+                           class="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white text-center py-3 px-6 rounded-lg font-medium transition duration-300">
+                            <i class="fas fa-crown ml-2"></i>
+                            لوحة التحكم
+                        </a>
+                    <% } %>
+                    <a href="/profile/edit" 
+                       class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-center py-3 px-6 rounded-lg font-medium transition duration-300">
+                        <i class="fas fa-edit ml-2"></i>
+                        تعديل البيانات
+                    </a>
+                    <a href="/events" 
+                       class="flex-1 bg-green-600 hover:bg-green-700 text-white text-center py-3 px-6 rounded-lg font-medium transition duration-300">
+                        <i class="fas fa-calendar ml-2"></i>
+                        الفعاليات
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- إحصائيات إضافية -->
+        <div class="mt-8 grid md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                <div class="text-3xl mb-2">🏆</div>
+                <div class="text-2xl font-bold text-gray-900"><%= user.points || 0 %></div>
+                <div class="text-sm text-gray-600">إجمالي النقاط</div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                <div class="text-3xl mb-2">📅</div>
+                <div class="text-2xl font-bold text-gray-900"><%= attendedEvents.length %></div>
+                <div class="text-sm text-gray-600">الفعاليات المشاركة</div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                <div class="text-3xl mb-2">📊</div>
+                <div class="text-2xl font-bold text-gray-900">#<%= userRank %></div>
+                <div class="text-sm text-gray-600">الترتيب</div>
+            </div>
+        </div>
+
+        <!-- قائمة الفعاليات المشاركة -->
+        <% if (attendedEvents.length > 0) { %>
+        <div class="mt-8 bg-white rounded-xl shadow-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-green-600 to-teal-600 p-6 text-white">
+                <h2 class="text-2xl font-bold">📚 الفعاليات التي حضرتها</h2>
+                <p class="text-sm mt-1">سجل مشاركاتك ونقاطك</p>
+            </div>
+            
+            <div class="p-6">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-700 text-sm">
+                                <th class="p-3 text-right">الفعالية</th>
+                                <th class="p-3 text-right">التاريخ</th>
+                                <th class="p-3 text-center">النقاط</th>
+                                <th class="p-3 text-center">وقت التسجيل</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% attendedEvents.forEach(event => { %>
+                            <tr class="border-b hover:bg-gray-50 transition">
+                                <td class="p-3 font-semibold text-gray-900"><%= event.name %></td>
+                                <td class="p-3 text-sm text-gray-600">
+                                    <%= new Date(event.date).toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                    <% if (event.event_time && event.event_time !== '00:00:00') { %>
+                                        <br><span class="text-xs text-blue-600">🕐 <%= event.event_time.substring(0, 5) %></span>
+                                    <% } %>
+                                </td>
+                                <td class="p-3 text-center">
+                                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
+                                        +<%= event.points %> ⭐
+                                    </span>
+                                </td>
+                                <td class="p-3 text-center text-xs text-gray-500">
+                                    <%= new Date(event.attended_at).toLocaleString('ar-SA', { 
+                                        year: 'numeric', 
+                                        month: 'short', 
+                                        day: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    }) %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-600">
+                        إجمالي النقاط المكتسبة: 
+                        <span class="font-bold text-green-600 text-lg"><%= user.points %> نقطة 🎉</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <% } else { %>
+        <div class="mt-8 bg-white rounded-xl shadow-lg p-12 text-center">
+            <div class="text-6xl mb-4">📭</div>
+            <h3 class="text-xl font-bold text-gray-700 mb-2">لم تحضر أي فعالية بعد</h3>
+            <p class="text-gray-500 mb-6">ابدأ بالمشاركة في الفعاليات واجمع النقاط!</p>
+            <a href="/events" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg inline-block transition">
+                <i class="fas fa-calendar ml-2"></i>
+                تصفح الفعاليات
+            </a>
+        </div>
+        <% } %>
+
+    </div>
+</div>
+
+<%- include('partials/footer') %>

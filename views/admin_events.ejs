@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= pageTitle %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>body { font-family: 'Tajawal', sans-serif; }</style>
+</head>
+<body class="bg-gray-50">
+    <%- include('partials/header') %>
+
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-8 border-r-4 border-blue-600 pr-4">إدارة فعاليات النادي</h1>
+
+        <div class="bg-white rounded-xl shadow-md p-6 mb-10">
+            <h2 class="text-xl font-semibold mb-4 text-blue-700 flex items-center">
+                <i class="fas fa-plus-circle ml-2"></i> إضافة فعالية جديدة
+            </h2>
+            <form action="/admin/events/add" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">اسم الفعالية</label>
+                    <input type="text" name="name" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">التاريخ</label>
+                    <input type="date" name="date" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">المكان</label>
+                    <input type="text" name="location" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">نقاط المشاركة</label>
+                    <input type="number" name="points" value="0" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="md:col-span-2 space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">وصف الفعالية</label>
+                    <textarea name="description" rows="3" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                </div>
+                <div class="md:col-span-2">
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition duration-300 shadow-md">
+                        حفظ الفعالية
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <h2 class="text-xl font-semibold p-6 bg-gray-100 border-b text-gray-700">الفعاليات الحالية</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50 text-gray-600 uppercase text-sm leading-normal font-bold">
+                            <th class="py-3 px-6">اسم الفعالية</th>
+                            <th class="py-3 px-6">التاريخ</th>
+                            <th class="py-3 px-6">المكان</th>
+                            <th class="py-3 px-6">النقاط</th>
+                            <th class="py-3 px-6 text-center">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-gray-600 text-sm">
+                        <% if (events && events.length > 0) { %>
+                            <% events.forEach(event => { %>
+                                <tr class="border-b border-gray-200 hover:bg-gray-50">
+                                    <td class="py-3 px-6 font-medium text-gray-800"><%= event.name %></td>
+                                    <td class="py-3 px-6"><%= new Date(event.date).toLocaleDateString('ar-SA') %></td>
+                                    <td class="py-3 px-6"><%= event.location %></td>
+                                    <td class="py-3 px-6">
+                                        <span class="bg-green-100 text-green-700 py-1 px-3 rounded-full text-xs"><%= event.points %> نقطة</span>
+                                    </td>
+                                    <td class="py-3 px-6 text-center">
+                                        <div class="flex item-center justify-center gap-2">
+                                            <form action="/admin/events/delete/<%= event.id %>" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذه الفعالية؟');">
+                                                <button type="submit" class="text-red-500 hover:text-red-700 transition">
+                                                    <i class="fas fa-trash-alt text-lg"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="5" class="py-10 text-center text-gray-400 italic">لا توجد فعاليات مضافة حالياً</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <%- include('partials/footer') %>
+</body>
+</html>

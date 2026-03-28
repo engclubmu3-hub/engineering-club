@@ -1,0 +1,76 @@
+<footer class="py-8 mt-16 border-t-2 bg-[#0A2F6B] border-[var(--accent-blue)]">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+        <p class="text-white text-md font-semibold mb-2">النادي الهندسي | ENGINEERING CLUB</p>
+        
+        <div class="mt-4 text-sm text-gray-300">
+            <span>تم التطوير بواسطة </span>
+            <a href="https://www.linkedin.com/in/%D8%A7%D9%84%D8%A7%D8%A1-%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87-%D8%A7%D9%84%D9%85%D8%B7%D9%8A%D8%B1%D9%8A-3a7805225" 
+               target="_blank" 
+               class="text-[var(--accent-blue)] hover:underline font-bold">
+                الاء المطيري <i class="fab fa-linkedin ml-1"></i>
+            </a>
+        </div>
+
+        <p class="text-[10px] text-gray-500 mt-4">جميع الحقوق محفوظة لكلية الهندسة، جامعة المجمعة.</p>
+    </div>
+</footer>
+
+    <script>
+        const themeToggleDesktop = document.getElementById('theme-toggle-desktop');
+        const themeToggleMobile = document.getElementById('theme-toggle-mobile');
+        const htmlElement = document.documentElement;
+
+        // 1. تطبيق النمط المحفوظ عند تحميل الصفحة 
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            htmlElement.classList.remove('light', 'dark');
+            htmlElement.classList.add(savedTheme);
+            
+            const toggleButtons = [themeToggleDesktop, themeToggleMobile];
+            toggleButtons.forEach(button => {
+                if (button) {
+                    button.style.color = savedTheme === 'dark' ? '#FFFFFF' : '#333333';
+                }
+            });
+        } else {
+            htmlElement.classList.add('light'); 
+        }
+
+        const toggleTheme = () => {
+            if (htmlElement.classList.contains('light')) {
+                htmlElement.classList.remove('light');
+                htmlElement.classList.add('dark');
+            } else {
+                htmlElement.classList.remove('dark');
+                htmlElement.classList.add('light');
+            }
+            
+            // 2. حفظ النمط المختار
+            const newTheme = htmlElement.classList.contains('dark') ? 'dark' : 'light';
+            localStorage.setItem('theme', newTheme);
+            
+            // تحديث لون زر النمط مباشرة
+            const newColor = newTheme === 'dark' ? '#FFFFFF' : '#333333';
+            const toggleButtons = [themeToggleDesktop, themeToggleMobile];
+            toggleButtons.forEach(button => {
+                if (button) {
+                    button.style.color = newColor;
+                }
+            });
+        };
+
+        if(themeToggleDesktop) themeToggleDesktop.addEventListener('click', toggleTheme);
+        if(themeToggleMobile) themeToggleMobile.addEventListener('click', toggleTheme);
+        
+        // كود قائمة الجوال
+        const button = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+
+        if(button && menu) {
+            button.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+        }
+    </script>
+</body>
+</html>

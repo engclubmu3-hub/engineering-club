@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النادي الهندسي | فريقنا (من نحن)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-dark-blue: #0A2F6B; 
+            --accent-blue: #06B6D4;
+            --light-bg: #F0F2F5;        
+            --main-bg: #FFFFFF;         
+            --main-text: #333333;       
+            --level-1-bg: var(--primary-dark-blue);
+            --level-1-text: #FFFFFF;
+            --level-2-bg: #EAEFF6;
+            --level-2-text: var(--primary-dark-blue);
+            --committee-bg: #F8F9FA;
+        }
+        html.dark {
+            --light-bg: #1A202C;        
+            --main-bg: #2D3748;         
+            --main-text: #E2E8F0;       
+            --primary-dark-blue: #90CDF4; 
+            --accent-blue: #FFFFFF; 
+            --level-1-bg: var(--primary-dark-blue);
+            --level-1-text: #1A202C;
+            --level-2-bg: #374151;
+            --level-2-text: var(--primary-dark-blue);
+            --committee-bg: #1F2937;
+        }
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--light-bg); color: var(--main-text); transition: all 0.3s; }
+        .section-title { @apply text-4xl font-extrabold text-[var(--primary-dark-blue)] dark:text-[var(--accent-blue)] border-b-4 border-[var(--accent-blue)] inline-block pb-1; }
+        .org-card { @apply p-6 rounded-xl shadow-md text-center transition-transform duration-300 hover:scale-105 bg-[var(--main-bg)]; }
+        .org-level-1 { background-color: var(--level-1-bg); color: var(--level-1-text); border-bottom: 4px solid var(--accent-blue); }
+        .org-level-2 { background-color: var(--level-2-bg); color: var(--level-2-text); }
+        .org-committee { background-color: var(--committee-bg); }
+        .org-img { @apply w-28 h-28 rounded-full mx-auto mb-3 border-4 border-[var(--accent-blue)] object-cover shadow-lg; }
+    </style>
+</head>
+<body>
+    
+    <%- include('partials/header') %>
+
+    <main class="py-12 px-4 max-w-7xl mx-auto">
+        <header class="text-center mb-16">
+            <h1 class="text-5xl font-extrabold mb-4 text-[var(--primary-dark-blue)]">فريق النادي الهندسي</h1>
+            <p class="text-lg opacity-80">طلاب من أجل طلاب. نكرس جهودنا لبناء خبرات رائدة.</p>
+        </header>
+
+        <section class="mb-20 p-8 bg-[var(--main-bg)] rounded-2xl shadow-xl border-l-8 border-[var(--accent-blue)]">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 text-right">
+                <div>
+                    <h2 class="text-3xl font-bold mb-4 text-[var(--primary-dark-blue)]">رسالتنا</h2>
+                    <p class="leading-relaxed opacity-90 text-gray-600">توفير بيئة داعمة ومحفزة لطلاب كلية الهندسة، لتمكينهم من تطوير مهاراتهم الفنية والقيادية، وتعزيز ارتباطهم بالمجتمع وسوق العمل.</p>
+                </div>
+                <div>
+                    <h2 class="text-3xl font-bold mb-4 text-[var(--primary-dark-blue)]">رؤيتنا</h2>
+                    <p class="leading-relaxed opacity-90 text-gray-600">أن نكون النادي الطلابي الهندسي الرائد والمحرك الأساسي للابتكار والتميز في الأنشطة اللامنهجية في جامعة المجمعة.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="text-center py-8">
+            <h2 class="section-title mb-12">الهيكل التنظيمي للنادي</h2>
+            
+            <div class="max-w-6xl mx-auto">
+                <% if (typeof team !== 'undefined' && team.length > 0) { %>
+                    
+                    <div class="flex flex-wrap justify-center gap-8 mb-16">
+                        <% team.filter(m => m.category === 'رئاسة' || m.category === 'القيادة').forEach(member => { %>
+                            <div class="org-card org-level-1 w-full md:w-80">
+                                <img src="<%= member.image_url %>" alt="<%= member.member_name %>" class="org-img">
+                                <span class="text-sm opacity-80 uppercase tracking-wide"><%= member.member_role %></span><br>
+                                <span class="text-2xl font-black"><%= member.member_name %></span>
+                            </div>
+                        <% }); %>
+                    </div>
+
+                    <div class="h-1 bg-[var(--primary-dark-blue)] w-32 mx-auto mb-16 opacity-20"></div>
+
+                    <h3 class="text-2xl font-bold mb-10 text-[var(--primary-dark-blue)]">رؤساء الشؤون واللجان 📊</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                        <% team.filter(m => m.category !== 'رئاسة' && m.category !== 'القيادة').forEach(member => { %>
+                            <div class="org-card org-committee border-t-4 border-[var(--accent-blue)]">
+                                <img src="<%= member.image_url %>" alt="<%= member.member_name %>" class="w-24 h-24 rounded-full mx-auto mb-3 object-cover border-2 border-gray-100 shadow-md">
+                                <h4 class="font-bold text-[var(--primary-dark-blue)] text-sm mb-1"><%= member.member_role %></h4>
+                                <p class="font-bold text-lg"><%= member.member_name %></p>
+                                <p class="text-[10px] mt-2 text-gray-400"><%= member.category %></p>
+                            </div>
+                        <% }); %>
+                    </div>
+
+                <% } else { %>
+                    <div class="bg-blue-50 p-10 rounded-xl border-2 border-dashed border-blue-200">
+                        <p class="text-blue-600 font-bold italic text-lg">جاري تحديث بيانات الهيكل التنظيمي...</p>
+                        <p class="text-sm text-gray-500 mt-2">سيتم ظهور الأسماء هنا فور إضافتها من لوحة التحكم.</p>
+                    </div>
+                <% } %>
+            </div>
+        </section>
+
+        <section class="py-20">
+            <h2 class="section-title mb-12">مهام اللجان التنظيمية</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="org-card hover:bg-cyan-50">
+                    <div class="text-4xl mb-3 text-cyan-500"><i class="fas fa-futbol"></i></div>
+                    <h3 class="font-bold text-lg mb-2 text-[var(--primary-dark-blue)]">لجنة الرياضة</h3>
+                    <p class="text-xs text-gray-500">تنظيم الفعاليات والدوريات الرياضية لتعزيز النشاط البدني.</p>
+                </div>
+                <div class="org-card hover:bg-cyan-50">
+                    <div class="text-4xl mb-3 text-cyan-500"><i class="fas fa-mobile-alt"></i></div>
+                    <h3 class="font-bold text-lg mb-2 text-[var(--primary-dark-blue)]">لجنة الإعلام</h3>
+                    <p class="text-xs text-gray-500">التغطية الإعلامية وإدارة حسابات التواصل الاجتماعي.</p>
+                </div>
+                <div class="org-card hover:bg-cyan-50">
+                    <div class="text-4xl mb-3 text-cyan-500"><i class="fas fa-calendar-alt"></i></div>
+                    <h3 class="font-bold text-lg mb-2 text-[var(--primary-dark-blue)]">لجنة الأنشطة</h3>
+                    <p class="text-xs text-gray-500">تخطيط وتنفيذ الفعاليات العلمية والثقافية والترفيهية.</p>
+                </div>
+                <div class="org-card hover:bg-cyan-50">
+                    <div class="text-4xl mb-3 text-cyan-500"><i class="fas fa-tasks"></i></div>
+                    <h3 class="font-bold text-lg mb-2 text-[var(--primary-dark-blue)]">لجنة التنظيم</h3>
+                    <p class="text-xs text-gray-500">ضمان سلاسة سير العمليات الداخلية ومتابعة الخطط.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-10 mt-20 bg-[#0A2F6B] border-t-4 border-[var(--accent-blue)]">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-white font-bold mb-4 uppercase tracking-widest">النادي الهندسي | ENGINEERING CLUB</p>
+            
+            <div class="text-sm text-gray-300">
+                <span>تطوير وتصميم: </span>
+                <a href="https://www.linkedin.com/in/%D8%A7%D9%84%D8%A7%D8%A1-%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87-%D8%A7%D9%84%D9%85%D8%B7%D9%8I%D8%B1%D9%8A-3a7805225" 
+                   target="_blank" 
+                   class="text-cyan-400 hover:underline font-bold">
+                    الاء المطيري <i class="fab fa-linkedin ml-1"></i>
+                </a>
+            </div>
+
+            <p class="text-[10px] text-gray-400 mt-6 italic">جميع الحقوق محفوظة لكلية الهندسة، جامعة المجمعة.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

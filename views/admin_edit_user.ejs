@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<main class="max-w-2xl mx-auto py-12 px-4">
+    <h2 class="text-2xl font-bold mb-6">تعديل بيانات: <%= user.name %></h2>
+    
+    <form action="/admin/update-user" method="POST" class="bg-white p-6 rounded-xl shadow-md space-y-4">
+        <input type="hidden" name="student_id" value="<%= user.student_id %>">
+        
+        <div>
+            <label class="block text-sm mb-1">الاسم الكامل</label>
+            <input type="text" name="name" value="<%= user.name %>" class="w-full border p-2 rounded">
+        </div>
+        
+        <div>
+            <label class="block text-sm mb-1">النقاط</label>
+            <input type="number" name="points" value="<%= user.points %>" class="w-full border p-2 rounded">
+        </div>
+
+        <div>
+            <label class="block text-sm mb-1">الدور (Role)</label>
+            <select name="role" class="w-full border p-2 rounded">
+                <option value="member" <%= user.role === 'member' ? 'selected' : '' %>>عضو</option>
+                <option value="admin" <%= user.role === 'admin' ? 'selected' : '' %>>أدمن</option>
+            </select>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded font-bold">حفظ التغييرات</button>
+        <a href="/admin/dashboard" class="block text-center text-gray-500 mt-4">إلغاء</a>
+    </form>
+</main>
+<%- include('partials/footer') %>

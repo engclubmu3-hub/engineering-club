@@ -1,0 +1,61 @@
+<%- include('partials/header', { isLoggedIn: isLoggedIn, isAdmin: isAdmin, currentPage: 'admin' }) %>
+
+<div class="container mx-auto p-8">
+    <h1 class="text-3xl font-bold mb-6">🔍 صفحة التشخيص - الفعاليات</h1>
+    
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-bold mb-4">البيانات الخام:</h2>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full border">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="border p-2">event.id</th>
+                        <th class="border p-2">event.eventId</th>
+                        <th class="border p-2">event.name</th>
+                        <th class="border p-2">event.points</th>
+                        <th class="border p-2">نوع id</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% events.forEach((event, index) => { %>
+                        <tr class="<%= index % 2 === 0 ? 'bg-gray-50' : '' %>">
+                            <td class="border p-2"><%= event.id %></td>
+                            <td class="border p-2"><%= event.eventId %></td>
+                            <td class="border p-2"><%= event.name %></td>
+                            <td class="border p-2"><%= event.points %></td>
+                            <td class="border p-2"><%= typeof event.id %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="text-xl font-bold mt-8 mb-4">اختبار الروابط:</h2>
+        <div class="space-y-2">
+            <% events.forEach(event => { %>
+                <div class="border p-3 rounded">
+                    <p class="font-bold"><%= event.name %></p>
+                    <p class="text-sm text-gray-600">ID: <%= event.id %> | eventId: <%= event.eventId %></p>
+                    <a href="/admin/event-attendance/<%= event.id %>" 
+                       class="text-blue-600 hover:underline">
+                        /admin/event-attendance/<%= event.id %>
+                    </a>
+                    <br>
+                    <a href="/admin/event-attendance/<%= event.eventId %>" 
+                       class="text-green-600 hover:underline">
+                        /admin/event-attendance/<%= event.eventId %>
+                    </a>
+                </div>
+            <% }) %>
+        </div>
+
+        <div class="mt-8">
+            <a href="/admin/dashboard" class="bg-blue-500 text-white px-4 py-2 rounded">
+                رجوع للوحة التحكم
+            </a>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

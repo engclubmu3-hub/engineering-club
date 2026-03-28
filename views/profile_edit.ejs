@@ -1,0 +1,103 @@
+<%- include('partials/header', { isLoggedIn: isLoggedIn, isAdmin: isAdmin, currentPage: 'profile' }) %>
+
+<div class="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">تعديل الملف الشخصي</h1>
+            <p class="mt-2 text-sm text-gray-600">قم بتحديث معلوماتك الشخصية</p>
+        </div>
+
+        <!-- رسالة النجاح/الخطأ -->
+        <% if (message) { %>
+            <div class="mb-6 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg">
+                <%= message %>
+            </div>
+        <% } %>
+
+        <!-- نموذج التعديل -->
+        <div class="bg-white shadow-lg rounded-lg p-6 md:p-8">
+            <form method="POST" action="/profile/update" class="space-y-6">
+                
+                <!-- الرقم الجامعي (للعرض فقط) -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-id-card ml-2 text-blue-600"></i>
+                        الرقم الجامعي
+                    </label>
+                    <input type="text" 
+                           value="<%= user.student_id %>" 
+                           disabled
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed">
+                    <p class="mt-1 text-xs text-gray-500">لا يمكن تعديل الرقم الجامعي</p>
+                </div>
+
+                <!-- الاسم -->
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-user ml-2 text-blue-600"></i>
+                        الاسم الكامل
+                    </label>
+                    <input type="text" 
+                           id="name"
+                           name="name" 
+                           value="<%= user.name %>" 
+                           required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+
+                <!-- البريد الإلكتروني -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-envelope ml-2 text-blue-600"></i>
+                        البريد الإلكتروني
+                    </label>
+                    <input type="email" 
+                           id="email"
+                           name="email" 
+                           value="<%= user.email %>" 
+                           required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+
+                <!-- النقاط (للعرض فقط) -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-star ml-2 text-yellow-500"></i>
+                        النقاط
+                    </label>
+                    <input type="text" 
+                           value="<%= user.points || 0 %> نقطة" 
+                           disabled
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed">
+                </div>
+
+                <!-- الأزرار -->
+                <div class="flex gap-4 pt-4">
+                    <button type="submit" 
+                            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                        <i class="fas fa-save ml-2"></i>
+                        حفظ التغييرات
+                    </button>
+                    <a href="/profile" 
+                       class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded-lg text-center transition duration-300">
+                        <i class="fas fa-times ml-2"></i>
+                        إلغاء
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- رابط تغيير كلمة المرور -->
+        <div class="mt-6 text-center">
+            <p class="text-sm text-gray-600">
+                هل تريد تغيير كلمة المرور؟ 
+                <a href="/profile/change-password" class="text-blue-600 hover:text-blue-700 font-medium">
+                    اضغط هنا
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

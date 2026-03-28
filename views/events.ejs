@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النادي الهندسي | الدورات والفعاليات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        /* التنسيقات الموحدة (من ملف CSS الخارجي) */
+        :root {
+            --primary-dark-blue: #0A2F6B; 
+            --accent-blue: #06B6D4; /* سماوي */
+            --light-bg: #F0F2F5; 
+            --main-bg: #FFFFFF;
+            --main-text: #333333;
+            --soft-text: #6B7280;
+        }
+        html.dark {
+            --light-bg: #1A202C;
+            --main-bg: #2D3748;
+            --main-text: #E2E8F0;
+            --soft-text: #A0AEC0;
+            --primary-dark-blue: #90CDF4; /* أزرق فاتح كعنوان في الداكن */ 
+            --accent-blue: #38BDF8; /* سماوي أكثر وضوحًا في الداكن */ 
+        }
+
+        body { 
+            font-family: 'Tajawal', sans-serif; 
+            background-color: var(--light-bg); 
+            color: var(--main-text); 
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* تنسيقات مكونات Tailwind باستخدام متغيرات CSS */
+        .bg-card { 
+            background-color: var(--main-bg); 
+            color: var(--main-text); 
+            @apply shadow-xl transition duration-300 hover:shadow-2xl h-full flex flex-col overflow-hidden rounded-xl;
+        }
+        h1, h2, h3 { color: var(--primary-dark-blue); }
+        .text-soft-text { color: var(--soft-text); }
+
+        /* تنسيق زر البطل (hero-btn) */
+        .hero-btn {
+            @apply px-4 py-2 rounded-lg text-sm font-medium transition duration-300 mt-auto;
+            background-color: var(--accent-blue);
+            color: var(--primary-dark-blue);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        .hero-btn:hover {
+            opacity: 0.9;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+        html.dark .hero-btn {
+            background-color: var(--accent-blue);
+            color: #1A202C;
+        }
+        
+        .animated-circles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+        .animated-circles-container::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: rgba(6, 182, 212, 0.1);
+            border-radius: 50%;
+            top: -100px;
+            right: -150px;
+            animation: move-circle-1 20s infinite alternate;
+        }
+        .animated-circles-container::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(10, 47, 107, 0.05);
+            border-radius: 50%;
+            bottom: -50px;
+            left: -100px;
+            animation: move-circle-2 25s infinite alternate-reverse;
+        }
+        @keyframes move-circle-1 {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(-50px, 50px) scale(1.1); }
+        }
+        @keyframes move-circle-2 {
+            from { transform: translate(0, 0) scale(1.1); }
+            to { transform: translate(70px, -30px) scale(1); }
+        }
+        html.dark .animated-circles-container::before { background: rgba(56, 189, 248, 0.15); }
+        html.dark .animated-circles-container::after { background: rgba(144, 205, 244, 0.1); }
+        
+        .social-link {
+            background-color: rgba(255, 255, 255, 0.1); 
+        }
+
+        .past-event-card {
+            @apply border-t-2 border-gray-300 dark:border-gray-600; 
+        }
+    </style>
+</head>
+<body class="text-main min-h-screen flex flex-col">
+    
+    <%- include('partials/header', { isLoggedIn: isLoggedIn, isAdmin: isAdmin, currentPage: 'events' }) %>
+
+    <main class="flex-grow container mx-auto p-4 md:p-8 mt-16">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-extrabold text-[var(--primary-dark-blue)] dark:text-[var(--accent-blue)] mb-2">
+                <i class="fas fa-calendar-alt ml-2"></i> الدورات والفعاليات
+            </h1>
+            <p class="text-lg text-soft-text">
+                انضم إلينا في فعالياتنا القادمة أو استعرض إنجازاتنا السابقة.
+            </p>
+        </header>
+        
+        <!-- الفعاليات القادمة -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold mb-6 text-[var(--main-text)] border-b pb-2 border-gray-200 dark:border-gray-700">
+                <i class="fas fa-calendar-check ml-2 text-[var(--accent-blue)]"></i> فعاليات قادمة
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <% if (upcomingEvents && upcomingEvents.length > 0) { %>
+                    <% upcomingEvents.forEach(event => { %>
+                        <div class="bg-card">
+                            <% if (event.imageUrl) { %>
+                                <div class="h-48 overflow-hidden">
+                                    <img src="<%= event.imageUrl %>" alt="<%= event.name %>" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+                                </div>
+                            <% } %>
+
+                            <div class="p-4 md:p-6 flex flex-col flex-grow">
+                                <h3 class="text-xl font-bold mb-3 text-[var(--main-text)]"><%= event.name %></h3>
+                                
+                                <div class="space-y-2 mb-4">
+                                    <div class="flex items-center text-sm text-soft-text">
+                                        <i class="fas fa-calendar-day ml-2 text-[var(--accent-blue)]"></i>
+                                        <span><%= new Date(event.date).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+                                    </div>
+                                    <% if (event.event_time && event.event_time !== '00:00:00') { %>
+                                    <div class="flex items-center text-sm text-soft-text">
+                                        <i class="fas fa-clock ml-2 text-[var(--accent-blue)]"></i>
+                                        <span><%= event.event_time.substring(0, 5) %></span>
+                                    </div>
+                                    <% } %>
+                                    <div class="flex items-center text-sm text-soft-text">
+                                        <i class="fas fa-map-marker-alt ml-2 text-[var(--accent-blue)]"></i>
+                                        <span><%= event.location %></span>
+                                    </div>
+                                    <div class="flex items-center text-sm font-semibold text-green-600 dark:text-green-400">
+                                        <i class="fas fa-star ml-2"></i>
+                                        <span><%= event.points %> نقطة</span>
+                                    </div>
+                                </div>
+    
+                                <p class="text-soft-text my-3 flex-grow"><%= event.description %></p>
+                                
+                                <!-- أزرار التفاعل -->
+                                <div class="mt-auto space-y-2">
+                                    <% if (isLoggedIn && userRole !== 'admin') { %>
+                                        <!-- زر فتح نافذة إدخال الكود -->
+                                        <button onclick="openCodeModal(<%= event.id %>, '<%= event.name %>')" 
+                                                class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-semibold transition duration-300 shadow-md hover:shadow-lg">
+                                            <i class="fas fa-key ml-2"></i> تسجيل الحضور بالكود
+                                        </button>
+                                    <% } %>
+                                    
+                                    <% if (isAdmin) { %>
+                                        <a href="/admin/event-attendance/<%= event.id %>" 
+                                           class="block w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold text-center transition duration-300 shadow-md hover:shadow-lg">
+                                            <i class="fas fa-users ml-2"></i> عرض الحاضرين
+                                        </a>
+                                        <!-- عرض الكود للأدمن -->
+                                        <div class="text-center text-sm text-gray-500 mt-2">
+                                            <i class="fas fa-key ml-1"></i> كود الفعالية: 
+                                            <strong class="text-blue-600"><%= event.attendance_code || 'غير محدد' %></strong>
+                                        </div>
+                                    <% } %>
+                                    
+                                    <% if (!isLoggedIn) { %>
+                                        <a href="/login" 
+                                           class="block w-full bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-semibold text-center transition duration-300">
+                                            <i class="fas fa-sign-in-alt ml-2"></i> سجل دخول للمشاركة
+                                        </a>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div class="col-span-full text-center p-12 bg-card rounded-xl shadow-lg">
+                        <i class="fas fa-calendar-times text-6xl text-soft-text mb-4"></i>
+                        <p class="text-xl font-semibold text-soft-text">لا توجد فعاليات قادمة حالياً</p>
+                        <p class="text-soft-text mt-2">ترقبوا الفعاليات الجديدة قريباً!</p>
+                    </div>
+                <% } %>
+            </div>
+        </section>
+
+        <!-- الفعاليات السابقة -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold mb-6 text-[var(--main-text)] border-b pb-2 border-gray-200 dark:border-gray-700">
+                <i class="fas fa-history ml-2 text-soft-text"></i> فعاليات سابقة
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <% if (pastEvents && pastEvents.length > 0) { %>
+                    <% pastEvents.forEach(event => { %>
+                        <div class="bg-card past-event-card">
+                            <% if (event.imageUrl) { %>
+                                <div class="h-40 overflow-hidden">
+                                    <img src="<%= event.imageUrl %>" alt="<%= event.name %>" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+                                </div>
+                            <% } %>
+
+                            <div class="p-4 md:p-6 flex flex-col flex-grow">
+                                <h3 class="text-xl font-bold mb-3 text-[var(--main-text)]"><%= event.name %></h3>
+                                
+                                <div class="space-y-1 mb-3">
+                                    <div class="flex items-center text-sm text-soft-text">
+                                        <i class="fas fa-calendar-day ml-2 text-soft-text"></i>
+                                        <span>التاريخ: <%= new Date(event.date).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+                                    </div>
+                                    <% if (event.event_time && event.event_time !== '00:00:00') { %>
+                                    <div class="flex items-center text-sm text-soft-text">
+                                        <i class="fas fa-clock ml-2 text-soft-text"></i>
+                                        <span>الوقت: <%= event.event_time.substring(0, 5) %></span>
+                                    </div>
+                                    <% } %>
+                                    <div class="flex items-center text-sm text-soft-text">
+                                        <i class="fas fa-users ml-2 text-soft-text"></i>
+                                        <span>الحاضرون: <span class="font-semibold"><%= event.attendeesCount || 'غير متوفر' %></span></span>
+                                    </div>
+                                </div>
+    
+                                <p class="text-soft-text my-2 flex-grow"><%= event.description.substring(0, 80) %>...</p>
+    
+                                <% if (isAdmin) { %>
+                                    <a href="/admin/event-attendance/<%= event.id %>" 
+                                       class="mt-4 text-center text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+                                        <i class="fas fa-users ml-1"></i> عرض الحاضرين
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div class="col-span-full text-center p-8 bg-card rounded-xl shadow-lg text-soft-text">
+                        <p class="text-xl font-semibold">لا توجد فعاليات سابقة لعرضها حالياً.</p>
+                    </div>
+                <% } %>
+            </div>
+        </section>
+    </main>
+
+    <%- include('partials/footer') %>
+
+    <!-- نافذة إدخال الكود -->
+    <div id="codeModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+            <div class="bg-gradient-to-r from-blue-600 to-cyan-600 text-white p-4 rounded-t-lg">
+                <h3 class="text-xl font-bold text-center">
+                    <i class="fas fa-key ml-2"></i> تسجيل الحضور
+                </h3>
+            </div>
+            
+            <div class="p-6">
+                <p class="text-gray-700 mb-4 text-center" id="modalEventName"></p>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2 text-right">
+                        <i class="fas fa-lock ml-2"></i> كود الحضور
+                    </label>
+                    <input type="text" id="attendanceCode" 
+                           placeholder="أدخل الكود الذي أعطاك إياه المشرف"
+                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none text-center text-xl tracking-wider"
+                           autocomplete="off">
+                    <p class="text-sm text-gray-500 mt-2 text-center">
+                        ⚠️ الكود حساس لحالة الأحرف (يرجى إدخاله كما هو)
+                    </p>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button onclick="submitCode()" 
+                            class="flex-1 bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-lg font-semibold transition">
+                        <i class="fas fa-check ml-2"></i> تأكيد
+                    </button>
+                    <button onclick="closeModal()" 
+                            class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-3 rounded-lg font-semibold transition">
+                        <i class="fas fa-times ml-2"></i> إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentEventId = null;
+        
+        // فتح النافذة
+        function openCodeModal(eventId, eventName) {
+            currentEventId = eventId;
+            document.getElementById('modalEventName').innerHTML = `
+                <i class="fas fa-calendar-alt ml-2 text-blue-500"></i>
+                <strong>${eventName}</strong><br>
+                <span class="text-sm">أدخل الكود لتسجيل حضورك</span>
+            `;
+            document.getElementById('attendanceCode').value = '';
+            const modal = document.getElementById('codeModal');
+            modal.style.display = 'flex';
+            modal.classList.add('items-center');
+            document.getElementById('attendanceCode').focus();
+        }
+        
+        // إغلاق النافذة
+        function closeModal() {
+            const modal = document.getElementById('codeModal');
+            modal.style.display = 'none';
+            currentEventId = null;
+        }
+        
+        // إرسال الكود
+        async function submitCode() {
+            const code = document.getElementById('attendanceCode').value.trim();
+            
+            if (!code) {
+                alert('⚠️ الرجاء إدخال كود الحضور');
+                return;
+            }
+            
+            if (!currentEventId) {
+                alert('❌ حدث خطأ، الرجاء المحاولة مرة أخرى');
+                closeModal();
+                return;
+            }
+            
+            // تعطيل الزر مؤقتاً
+            const confirmBtn = event.target;
+            const originalText = confirmBtn.innerHTML;
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin ml-2"></i> جاري التحقق...';
+            
+            try {
+                const response = await fetch('/events/attend-with-code', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        eventId: currentEventId,
+                        code: code
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(data.message);
+                    closeModal();
+                    // تحديث الصفحة بعد ثانيتين
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    alert(data.message);
+                    document.getElementById('attendanceCode').focus();
+                    document.getElementById('attendanceCode').select();
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerHTML = originalText;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ حدث خطأ في الاتصال. تأكد من اتصالك بالإنترنت');
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = originalText;
+            }
+        }
+        
+        // الضغط على Enter في حقل الكود
+        document.getElementById('attendanceCode')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitCode();
+            }
+        });
+        
+        // إغلاق النافذة عند الضغط خارجها
+        window.onclick = function(event) {
+            const modal = document.getElementById('codeModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // نظام الثيم
+        const themeToggleDesktop = document.getElementById('theme-toggle-desktop');
+        const themeToggleMobile = document.getElementById('theme-toggle-mobile');
+        const htmlElement = document.documentElement;
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            htmlElement.classList.remove('light', 'dark');
+            htmlElement.classList.add(savedTheme);
+        } else {
+            htmlElement.classList.add('light'); 
+        }
+
+        const toggleTheme = () => {
+            if (htmlElement.classList.contains('light')) {
+                htmlElement.classList.remove('light');
+                htmlElement.classList.add('dark');
+            } else {
+                htmlElement.classList.remove('dark');
+                htmlElement.classList.add('light');
+            }
+            
+            const newTheme = htmlElement.classList.contains('dark') ? 'dark' : 'light';
+            localStorage.setItem('theme', newTheme);
+        };
+        
+        if(themeToggleDesktop) themeToggleDesktop.addEventListener('click', toggleTheme);
+        if(themeToggleMobile) themeToggleMobile.addEventListener('click', toggleTheme);
+        
+        const button = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+
+        if(button && menu) {
+            button.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+        }
+    </script>
+</body>
+</html>

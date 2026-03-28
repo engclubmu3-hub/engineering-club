@@ -1,0 +1,163 @@
+<%- include('partials/header', { isLoggedIn: false, isAdmin: false, currentPage: 'register' }) %>
+
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Header -->
+        <div class="text-center">
+            <h2 class="text-4xl font-extrabold text-gray-900">
+                انضم للنادي الهندسي
+            </h2>
+            <p class="mt-2 text-sm text-gray-600">
+                سجل حسابك الآن وابدأ رحلتك معنا
+            </p>
+        </div>
+
+        <!-- رسالة الخطأ -->
+        <% if (error) { %>
+            <div class="rounded-md bg-red-50 border border-red-200 p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-circle text-red-400"></i>
+                    </div>
+                    <div class="mr-3">
+                        <p class="text-sm text-red-800"><%= error %></p>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- نموذج التسجيل -->
+        <div class="bg-white rounded-xl shadow-2xl p-8">
+            <form method="POST" action="/register" class="space-y-6">
+                
+                <!-- الرقم الجامعي -->
+                <div>
+                    <label for="student_id" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-id-card ml-2 text-blue-600"></i>
+                        الرقم الجامعي
+                    </label>
+                    <input type="text" 
+                           id="student_id" 
+                           name="student_id" 
+                           required 
+                           placeholder="مثال: 2021001"
+                           pattern="[0-9]+"
+                           class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+                    <p class="mt-1 text-xs text-gray-500">أدخل رقمك الجامعي (أرقام فقط)</p>
+                </div>
+
+                <!-- الاسم الكامل -->
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-user ml-2 text-blue-600"></i>
+                        الاسم الكامل
+                    </label>
+                    <input type="text" 
+                           id="name" 
+                           name="name" 
+                           required 
+                           placeholder="مثال: أحمد محمد العلي"
+                           class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+                </div>
+
+                <!-- البريد الإلكتروني -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-envelope ml-2 text-blue-600"></i>
+                        البريد الإلكتروني
+                    </label>
+                    <input type="email" 
+                           id="email" 
+                           name="email" 
+                           required 
+                           placeholder="مثال: ahmad@student.com"
+                           class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+                </div>
+
+                <!-- الجنس -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-venus-mars ml-2 text-blue-600"></i>
+                        الجنس
+                    </label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center justify-center px-4 py-3 border-2 border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 transition">
+                            <input type="radio" name="gender" value="male" required class="ml-2">
+                            <span class="text-sm font-medium">👨 طالب</span>
+                        </label>
+                        <label class="flex items-center justify-center px-4 py-3 border-2 border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 transition">
+                            <input type="radio" name="gender" value="female" required class="ml-2">
+                            <span class="text-sm font-medium">👩 طالبة</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- التخصص -->
+                <div>
+                    <label for="major" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-graduation-cap ml-2 text-blue-600"></i>
+                        التخصص
+                    </label>
+                    <select id="major" 
+                            name="major" 
+                            required
+                            class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+                        <option value="">اختر التخصص</option>
+                        <option value="civil">🏗️ الهندسة المدنية</option>
+                        <option value="architecture">🏛️ الهندسة المعمارية</option>
+                        <option value="electrical">⚡ الهندسة الكهربائية</option>
+                        <option value="mechanical">⚙️ الهندسة الميكانيكية</option>
+                        <option value="preparatory">📚 السنة التحضيرية</option>
+                        <option value="foundation">📖 السنة الإعدادية</option>
+                    </select>
+                </div>
+
+                <!-- كلمة المرور -->
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-lock ml-2 text-blue-600"></i>
+                        كلمة المرور
+                    </label>
+                    <input type="password" 
+                           id="password" 
+                           name="password" 
+                           required 
+                           minlength="6"
+                           placeholder="أدخل كلمة مرور قوية"
+                           class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+                    <p class="mt-1 text-xs text-gray-500">لا تقل عن 6 أحرف</p>
+                </div>
+
+                <!-- زر التسجيل -->
+                <div>
+                    <button type="submit" 
+                            class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-300 transform hover:scale-105">
+                        <span class="absolute right-0 inset-y-0 flex items-center pr-3">
+                            <i class="fas fa-user-plus"></i>
+                        </span>
+                        إنشاء حساب جديد
+                    </button>
+                </div>
+
+                <!-- رابط تسجيل الدخول -->
+                <div class="text-center">
+                    <p class="text-sm text-gray-600">
+                        لديك حساب بالفعل؟
+                        <a href="/login" class="font-medium text-blue-600 hover:text-blue-500 transition">
+                            سجل دخولك هنا
+                        </a>
+                    </p>
+                </div>
+            </form>
+        </div>
+
+        <!-- معلومات إضافية -->
+        <div class="text-center">
+            <p class="text-xs text-gray-500">
+                بإنشاء حساب، أنت توافق على شروط الاستخدام وسياسة الخصوصية
+            </p>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

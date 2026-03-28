@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الحضور - <%= event.name %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-3xl font-bold text-gray-800">
+                    <i class="fas fa-qrcode ml-2 text-blue-600"></i> إدارة التسجيل
+                </h1>
+                <a href="/admin/dashboard" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">
+                    <i class="fas fa-arrow-right ml-2"></i> رجوع
+                </a>
+            </div>
+
+            <!-- معلومات الفعالية -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-blue-900 mb-4">
+                    <i class="fas fa-calendar-alt ml-2"></i> <%= event.name %>
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-gray-700">
+                    <div>
+                        <i class="fas fa-calendar ml-2 text-blue-600"></i>
+                        <strong>التاريخ:</strong> <%= new Date(event.date).toLocaleDateString('ar-SA') %>
+                    </div>
+                    <div>
+                        <i class="fas fa-map-marker-alt ml-2 text-blue-600"></i>
+                        <strong>المكان:</strong> <%= event.location %>
+                    </div>
+                    <div>
+                        <i class="fas fa-star ml-2 text-yellow-500"></i>
+                        <strong>النقاط:</strong> <%= event.points %> نقطة
+                    </div>
+                </div>
+            </div>
+
+            <!-- حالة التسجيل -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">
+                        <i class="fas fa-toggle-on ml-2"></i> حالة التسجيل
+                    </h3>
+                    <% if (event.registration_active) { %>
+                        <span class="bg-green-500 text-white px-4 py-2 rounded-full font-bold">
+                            <i class="fas fa-check-circle ml-2"></i> مفعّل
+                        </span>
+                    <% } else { %>
+                        <span class="bg-red-500 text-white px-4 py-2 rounded-full font-bold">
+                            <i class="fas fa-times-circle ml-2"></i> موقف
+                        </span>
+                    <% } %>
+                </div>
+
+                <!-- نموذج التفعيل -->
+                <% if (!event.registration_active) { %>
+                    <div class="border-t pt-4">
+                        <p class="text-gray-600 mb-4">قم بتفعيل التسجيل للسماح للطلاب بتسجيل حضورهم</p>
+                        <form id="activateForm" class="flex gap-4 items-end">
+                            <div class="flex-1">
+                                <label class="block text-gray-700 font-semibold mb-2">
+                                    <i class="fas fa-clock ml-2"></i> مدة التفعيل (بالدقائق)
+                                </label>
+                                <input type="number" id="duration" value="60" min="5" max="480" 
+                                       class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <small class="text-gray-500">الحد الأقصى: 8 ساعات (480 دقيقة)</small>
+                            </div>
+                            <button type="submit" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg font-bold">
+                                <i class="fas fa-play ml-2"></i> تفعيل التسجيل
+                            </button>
+                        </form>
+                    </div>
+                <% } else { %>
+                    <!-- معلومات التفعيل الحالي -->
+                    <div class="border-t pt-4">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                            <p class="text-blue-800 mb-2">
+                                <i class="fas fa-info-circle ml-2"></i>
+                                <strong>التسجيل مفعّل حتى:</strong>
+                                <span id="expiryTime" class="font-bold">
+                                    <%= new Date(event.token_expires_at).toLocaleString('ar-SA') %>
+                                </span>
+                            </p>
+                            <p class="text-sm text-blue-600" id="countdown"></p>
+                        </div>
+
+                        <!-- QR Code والرابط -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- QR Code -->
+                            <div class="text-center">
+                                <h4 class="font-bold text-gray-800 mb-3">
+                                    <i class="fas fa-qrcode ml-2"></i> امسح الـ QR Code
+                                </h4>
+                                <div class="bg-white p-4 rounded-lg shadow-md inline-block">
+                                    <img id="qrcode" src="" alt="QR Code" class="w-64 h-64">
+                                </div>
+                                <button onclick="printQR()" class="mt-3 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">
+                                    <i class="fas fa-print ml-2"></i> طباعة QR Code
+                                </button>
+                            </div>
+
+                            <!-- الرابط المباشر -->
+                            <div>
+                                <h4 class="font-bold text-gray-800 mb-3">
+                                    <i class="fas fa-link ml-2"></i> الرابط المباشر
+                                </h4>
+                                <div class="bg-gray-100 p-4 rounded-lg">
+                                    <input type="text" id="attendanceUrl" readonly 
+                                           class="w-full px-3 py-2 bg-white border rounded-lg mb-3 text-sm">
+                                    <div class="space-y-2">
+                                        <button onclick="copyUrl()" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">
+                                            <i class="fas fa-copy ml-2"></i> نسخ الرابط
+                                        </button>
+                                        <button onclick="shareWhatsApp()" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg">
+                                            <i class="fab fa-whatsapp ml-2"></i> مشاركة عبر واتساب
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- زر إيقاف التسجيل -->
+                        <div class="mt-6 text-center">
+                            <button onclick="deactivateRegistration()" 
+                                    class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-bold">
+                                <i class="fas fa-stop ml-2"></i> إيقاف التسجيل الآن
+                            </button>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- إحصائيات الحضور -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-chart-bar ml-2 text-green-600"></i> إحصائيات الحضور
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                    <div class="bg-green-100 p-4 rounded-lg">
+                        <p class="text-gray-700 font-semibold">عدد الحاضرين</p>
+                        <p class="text-3xl font-bold text-green-600" id="attendeeCount"><%= attendeeCount %></p>
+                    </div>
+                    <div class="bg-blue-100 p-4 rounded-lg">
+                        <p class="text-gray-700 font-semibold">النقاط الموزعة</p>
+                        <p class="text-3xl font-bold text-blue-600"><%= attendeeCount * event.points %></p>
+                    </div>
+                    <div class="bg-purple-100 p-4 rounded-lg">
+                        <p class="text-gray-700 font-semibold">آخر تسجيل</p>
+                        <p class="text-lg font-bold text-purple-600" id="lastAttendance">-</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="/admin/event-attendance/<%= event.id %>" 
+                       class="block w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-3 rounded-lg text-center font-bold">
+                        <i class="fas fa-users ml-2"></i> عرض قائمة الحاضرين الكاملة
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const eventId = <%= event.id %>;
+        const attendanceUrl = '<%= event.attendance_token ? `/events/attend-with-token/${event.attendance_token}` : "" %>';
+        const fullUrl = window.location.origin + attendanceUrl;
+        const expiresAt = new Date('<%= event.token_expires_at %>');
+
+        // تحديث QR Code والرابط
+        if (attendanceUrl) {
+            document.getElementById('attendanceUrl').value = fullUrl;
+            document.getElementById('qrcode').src = `https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(fullUrl)}`;
+        }
+
+        // العد التنازلي
+        function updateCountdown() {
+            const now = new Date();
+            const diff = expiresAt - now;
+            
+            if (diff <= 0) {
+                document.getElementById('countdown').innerHTML = '<span class="text-red-600 font-bold">⏰ انتهى وقت التسجيل</span>';
+                setTimeout(() => location.reload(), 2000);
+                return;
+            }
+
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('countdown').textContent = 
+                `⏱️ الوقت المتبقي: ${hours} ساعة و ${minutes} دقيقة و ${seconds} ثانية`;
+        }
+
+        <% if (event.registration_active) { %>
+            setInterval(updateCountdown, 1000);
+            updateCountdown();
+        <% } %>
+
+        // تفعيل التسجيل
+        const activateForm = document.getElementById('activateForm');
+        if (activateForm) {
+            activateForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const duration = document.getElementById('duration').value;
+
+                try {
+                    const res = await fetch(`/admin/event/${eventId}/activate-registration`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ duration: parseInt(duration) })
+                    });
+
+                    const data = await res.json();
+                    if (data.success) {
+                        // حساب وقت الانتهاء
+                        const expiryTime = new Date(data.expiresAt);
+                        const formattedTime = expiryTime.toLocaleTimeString('ar-SA', {
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                        
+                        // رسالة نجاح مع معلومات التايمر
+                        const successMsg = `✅ تم تفعيل التسجيل بنجاح!\n\n` +
+                                         `⏰ المدة: ${duration} دقيقة\n` +
+                                         `🕐 ينتهي الساعة: ${formattedTime}\n\n` +
+                                         `سيتم تحديث الصفحة الآن...`;
+                        
+                        alert(successMsg);
+                        location.reload();
+                    } else {
+                        alert('❌ حدث خطأ: ' + data.message);
+                    }
+                } catch (err) {
+                    alert('❌ خطأ في الاتصال');
+                }
+            });
+        }
+
+        // إيقاف التسجيل
+        async function deactivateRegistration() {
+            if (!confirm('هل أنت متأكد من إيقاف التسجيل؟')) return;
+
+            try {
+                const res = await fetch(`/admin/event/${eventId}/deactivate-registration`, {
+                    method: 'POST'
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ تم إيقاف التسجيل بنجاح');
+                    location.reload();
+                } else {
+                    alert('❌ حدث خطأ');
+                }
+            } catch (err) {
+                alert('❌ خطأ في الاتصال');
+            }
+        }
+
+        // نسخ الرابط
+        function copyUrl() {
+            const input = document.getElementById('attendanceUrl');
+            input.select();
+            document.execCommand('copy');
+            alert('✅ تم نسخ الرابط!');
+        }
+
+        // مشاركة واتساب
+        function shareWhatsApp() {
+            const text = `سجل حضورك في فعالية: <%= event.name %>\n\n${fullUrl}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        // طباعة QR Code
+        function printQR() {
+            const qr = document.getElementById('qrcode').src;
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <html dir="rtl">
+                <head>
+                    <title>QR Code - <%= event.name %></title>
+                    <style>
+                        body { 
+                            font-family: Arial, sans-serif; 
+                            text-align: center; 
+                            padding: 50px;
+                        }
+                        h1 { margin-bottom: 20px; }
+                        img { margin: 20px auto; }
+                    </style>
+                </head>
+                <body>
+                    <h1><%= event.name %></h1>
+                    <p>امسح الكود لتسجيل حضورك</p>
+                    <img src="${qr}" style="width: 400px; height: 400px;">
+                    <p><%= event.points %> نقطة</p>
+                </body>
+                </html>
+            `);
+            setTimeout(() => win.print(), 500);
+        }
+    </script>
+</body>
+</html>
